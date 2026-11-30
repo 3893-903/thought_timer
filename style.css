@@ -45,7 +45,7 @@ body {
   display: flex;
   flex-direction: column;
   gap: 28px;
-  padding: 56px 16px 32px;   /* 맨 위는 사이드바 숨기기 버튼 자리 */
+  padding: 76px 16px 32px;   /* 맨 위는 로고(사이드바 숨기기 버튼) 자리 */
   background: var(--card);
   border-right: 1px solid var(--line);
 }
@@ -164,26 +164,22 @@ body.studying .note-close { display: none; }      /* 공부 중에는 메모장�
 /* ---------- 사이드바 숨기기 버튼 (맨 왼쪽 위) ---------- */
 .side-toggle {
   position: fixed;
-  top: 14px;
-  left: 14px;
+  top: 12px;
+  left: 12px;
   z-index: 6;                    /* 사이드바(5) 위에 */
-  width: 34px;
-  height: 34px;
+  width: 52px;
+  height: 52px;
   display: grid;
   place-items: center;
   padding: 0;
   border: 0;
-  border-radius: 8px;
+  border-radius: 14px;
   background: none;
-  color: var(--muted);
+  color: #3A3A3A;
   cursor: pointer;
 }
-.side-toggle svg { width: 24px; height: 24px; }
-/* 사이드바가 보이면 '<'(접기), 숨겼으면 '>'(펴기) */
-.side-toggle .icon-expand { display: none; }
-body.side-hidden .side-toggle .icon-collapse { display: none; }
-body.side-hidden .side-toggle .icon-expand { display: inline; }
-.side-toggle:hover { background: var(--bg); color: var(--text); }
+.side-logo { width: 44px; height: 44px; }   /* 로고 (시계 뒤에서 보는 유령) */
+.side-toggle:hover { background: var(--bg); }
 body.side-hidden .side-toggle:hover { background: var(--card); }
 body.studying .side-toggle { display: none; }      /* 공부 중에는 사이드바가 원래 숨겨짐 */
 body.side-hidden .sidebar { display: none; }
@@ -248,6 +244,21 @@ input:disabled { color: var(--muted); }
 
 .muted { color: var(--muted); font-size: 14px; }
 .empty { color: var(--muted); text-align: center; padding: 24px 0; list-style: none; }
+/* 빈 화면 · 공부 끝 창의 캐릭터 */
+.empty.with-char::before {
+  content: '';
+  display: block;
+  width: 72px;
+  height: 72px;
+  margin: 0 auto 8px;
+  background: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 200 200%22%3E%3Cg fill=%22none%22 stroke=%22%233A3A3A%22 stroke-width=%227%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cellipse cx=%2291%22 cy=%2225%22 rx=%2219%22 ry=%229%22/%3E%3Cpath d=%22M90 42 C118 42 134 60 139 90 L143 148 C131 157 120 150 110 156 C100 162 90 158 84 152 C78 160 64 160 58 152 C48 155 36 149 39 139 C41 131 47 125 48 110 C49 92 50 74 58 60 C66 48 77 42 90 42 Z%22 fill=%22%23FFFFFF%22/%3E%3Cellipse cx=%2270%22 cy=%22106%22 rx=%226.5%22 ry=%224%22 fill=%22%23F2BDB4%22 stroke=%22none%22/%3E%3Cellipse cx=%22109%22 cy=%22104%22 rx=%226.5%22 ry=%224%22 fill=%22%23F2BDB4%22 stroke=%22none%22/%3E%3Cpath d=%22M71 93 Q77.5 86 84 93%22/%3E%3Cpath d=%22M94 92 Q100.5 85 107 92%22/%3E%3Ccircle cx=%22142%22 cy=%22141%22 r=%2230%22 fill=%22%23CFD1C7%22/%3E%3Cpath d=%22M141 124 L141.5 142 L156 141.5%22/%3E%3Cpath d=%22M148 46 L160 46 L148 60 L160 60%22 stroke-width=%224.5%22/%3E%3Cpath d=%22M164 30 L171 30 L164 38 L171 38%22 stroke-width=%223.5%22/%3E%3C/g%3E%3C/svg%3E") center / contain no-repeat;
+}
+.review-char {
+  width: 76px;
+  height: 76px;
+  margin: 0 auto -4px;
+  background: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 200 200%22%3E%3Cg fill=%22none%22 stroke=%22%233A3A3A%22 stroke-width=%227%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cellipse cx=%2291%22 cy=%2225%22 rx=%2219%22 ry=%229%22/%3E%3Cpath d=%22M90 42 C118 42 134 60 139 90 L143 148 C131 157 120 150 110 156 C100 162 90 158 84 152 C78 160 64 160 58 152 C48 155 36 149 39 139 C41 131 47 125 48 110 C49 92 50 74 58 60 C66 48 77 42 90 42 Z%22 fill=%22%23FFFFFF%22/%3E%3Cellipse cx=%2270%22 cy=%22106%22 rx=%226.5%22 ry=%224%22 fill=%22%23F2BDB4%22 stroke=%22none%22/%3E%3Cellipse cx=%22109%22 cy=%22104%22 rx=%226.5%22 ry=%224%22 fill=%22%23F2BDB4%22 stroke=%22none%22/%3E%3Cpath d=%22M77 86 L78.5 98%22/%3E%3Cpath d=%22M100 84.5 L101 96%22/%3E%3Ccircle cx=%22142%22 cy=%22141%22 r=%2230%22 fill=%22%23F5EDDA%22/%3E%3Cpath d=%22M141 124 L141.5 142 L156 141.5%22/%3E%3C/g%3E%3C/svg%3E") center / contain no-repeat;
+}
 
 /* ---------- ① 타이머 ---------- */
 .timer-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 16px; }
@@ -688,7 +699,8 @@ body.studying .focus-note { display: block; }
     border-right: 0;
     border-bottom: 1px solid var(--line);
   }
-  .side-toggle { position: absolute; top: 18px; left: 10px; }   /* 휴대폰: 스크롤하면 같이 올라감 */
+  .side-toggle { position: absolute; top: 10px; left: 8px; width: 44px; height: 44px; }   /* 휴대폰: 스크롤하면 같이 올라감 */
+  .side-logo { width: 36px; height: 36px; }
   body.side-hidden { padding-top: 56px; }
   .brand .subtitle { display: none; }
   .side-nav { flex-direction: row; }
@@ -818,3 +830,88 @@ body.studying .layout {
   font-weight: 600;
   white-space: nowrap;
 }
+
+/* ---------- 사용법 안내 (tutorial.js) ----------
+   어두운 배경 위에 설명할 버튼만 밝게 비추고(스포트라이트), 옆에 말풍선 */
+.tour { position: fixed; inset: 0; z-index: 50; }
+.tour-block { position: absolute; inset: 0; }               /* 안내 중에는 뒤쪽 화면을 누를 수 없게 */
+.tour-spot {
+  position: fixed;
+  border-radius: 14px;
+  box-shadow: 0 0 0 9999px rgba(40, 40, 40, 0.55);           /* 구멍 바깥을 전부 어둡게 */
+  outline: 3px solid var(--primary);
+  outline-offset: 2px;
+  pointer-events: none;
+  transition: left 0.3s ease, top 0.3s ease, width 0.3s ease, height 0.3s ease;
+}
+.tour-spot.none { left: 50% !important; top: 50% !important; width: 0 !important; height: 0 !important; outline: 0; }
+.tour-bubble {
+  position: fixed;
+  width: min(320px, calc(100vw - 24px));
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 18px 18px 14px;
+  border-radius: 18px;
+  background: var(--card);
+  color: var(--text);
+  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.2);
+}
+.tour-bubble.pop { animation: tour-pop 0.25s ease both; }
+@keyframes tour-pop {
+  from { opacity: 0; transform: translateY(6px) scale(0.97); }
+  to   { opacity: 1; transform: none; }
+}
+.tour-head { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+.tour-title { font-size: 16px; }
+.tour-count { font-size: 12px; color: var(--muted); white-space: nowrap; }
+.tour-text { font-size: 14px; line-height: 1.6; word-break: keep-all; }
+.tour-dots { display: flex; gap: 5px; }
+.tour-dots span { width: 6px; height: 6px; border-radius: 50%; background: var(--line); }
+.tour-dots span.on { width: 16px; border-radius: 3px; background: var(--primary); }
+.tour-buttons { display: flex; align-items: center; gap: 6px; margin-top: 4px; }
+.tour-gap { flex: 1; }
+.tour-buttons .btn { padding: 8px 14px; font-size: 14px; }
+.tour-skip { padding: 4px 2px; border: 0; background: none; color: var(--muted); font: inherit; font-size: 13px; cursor: pointer; }
+.tour-skip:hover { color: var(--text); }
+/* 첫 단계의 캐릭터 : 공부 끝 창의 캐릭터(.review-char)와 같은 그림 */
+.tour-char { margin: -6px auto -2px; }
+/* 말풍선 꼬리: 비춘 버튼 쪽으로 */
+.tour-arrow {
+  position: absolute;
+  width: 14px;
+  height: 14px;
+  background: var(--card);
+  transform: translate(-50%, -50%) rotate(45deg);
+}
+.tour-arrow[data-side="bottom"] { top: 0; }
+.tour-arrow[data-side="top"] { top: 100%; }
+.tour-arrow[data-side="right"] { left: 0; transform: translate(-50%, -50%) rotate(45deg); }
+.tour-arrow[data-side="left"] { left: 100%; }
+
+/* 사이드바 오른쪽 위 작은 '?' : 사용법 다시 보기 */
+.help-btn {
+  position: absolute;
+  top: 24px;
+  right: 14px;
+  width: 26px;
+  height: 26px;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 1.5px solid var(--border);
+  border-radius: 50%;
+  background: var(--card);
+  color: var(--muted);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1;
+  cursor: pointer;
+}
+.help-btn:hover { border-color: var(--primary); color: var(--text); }
+@media (max-width: 760px) {
+  .sidebar { position: relative; }          /* 휴대폰: 위쪽 가로 막대의 오른쪽 위 */
+  .help-btn { top: 14px; right: 12px; }
+}
+
