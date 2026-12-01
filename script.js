@@ -28,6 +28,8 @@ const KEYS = {
   pomodoro: 'ttt.pomodoro',
   theme: 'ttt.theme',
   note: 'ttt.note',
+  todos: 'ttt.todos',             // ✅ 할 일 목록
+  noteTab: 'ttt.noteTab',         // 메모장 칸에서 마지막으로 본 탭 ('memo' | 'todo')
   sideHidden: 'ttt.sideHidden',   // 사이드바를 숨겼는지
   share: 'ttt.share',             // SNS 이미지 꾸미기 설정   // 📝 메모장
 };
@@ -98,6 +100,8 @@ if (memos.some((m) => m.category === '공부 질문')) {
 let records = load(KEYS.records, []).map((r) => (r.id ? r : { ...r, id: makeId() }));
 save(KEYS.records, records);   // (아래 6번의 mergeTodayRecords()로 오늘 같은 이름 기록도 합침)
 let note = load(KEYS.note, '');                         // 📝 메모장 내용 (글 하나)
+let todos = load(KEYS.todos, []);                       // ✅ 할 일 [{ id, text, done, createdAt }]
+let noteTab = load(KEYS.noteTab, 'memo');               // 메모장 칸의 탭: 'memo' | 'todo'
 let historyView = 'week';                               // 기록 자세히 보기: 'week' | 'month'
 let historyCursor = new Date();                         // 기록 자세히 보기: 지금 보고 있는 주의 월요일 / 달의 1일
 let historyDay = null;                                  // 기록함 그래프에서 누른 날 ('2026-11-27') → 그날 기록을 아래에 보여 줌
@@ -1223,6 +1227,16 @@ let noteOpen = false;   // 시작 전 화면에서 메모장을 열어 두었는
 function renderNote() {
   const area = $('noteInput');
   if (document.activeElement !== area && area.value !== note) area.value = note;
+  // 탭: 메모장 / 할 일
+  document.querySelectorAll('[data-note-tab]').forEach((tab) => {
+    const on = tab.dataset.noteTab === noteTab;
+    tab.classList.toggle('active', on);
+    tab.setAttribute('aria-pressed', on);
+  });
+  area.hidden = noteTab !== 'memo';
+  $('todoBox').hidden = noteTab !== 'todo';
+  $('noteSaved').hidden = noteTab !== 'memo';
+  renderTodos();
   document.body.classList.toggle('note-open', noteOpen);
   $('openNote').classList.toggle('active', noteOpen);
   $('openNote').setAttribute('aria-pressed', noteOpen);
@@ -1231,7 +1245,68 @@ function renderNote() {
 function toggleNote(open = !noteOpen) {
   noteOpen = open;
   renderNote();
-  if (noteOpen) $('noteInput').focus();
+  if (noteOpen) (noteTab === 'todo' ? $('todoInput') : $('noteInput')).focus();
+}
+
+// 메모장 칸의 탭 바꾸기
+function setNoteTab(tab) {
+  noteTab = tab;
+  save(KEYS.noteTab, noteTab);
+  renderNote();
+  (noteTab === 'todo' ? $('todoInput') : $('noteInput')).focus();
+}
+
+/* ---------- ✅ 할 일 목록 (메모장 칸의 '할 일' 탭) ----------
+   적고 Enter → 추가 / 동그라미 → 다 했음(줄 긋기, 아래로) / × → 지우기
+   '완료한 것 지우기'로 체크한 것만 한꺼번에 지움 */
+
+function addTodo(text) {
+  todos.push({ id: makeId(), text, done: false, createdAt: Date.now() });
+  save(KEYS.todos, todos);
+}
+
+function toggleTodo(id) {
+  const t = todos.find((x) => x.id === id);
+  if (!t) return;
+  t.done = !t.done;
+  save(KEYS.todos, todos);
+}
+
+function deleteTodo(id) {
+  todos = todos.filter((x) => x.id !== id);
+  save(KEYS.todos, todos);
+}
+
+function clearDoneTodos() {
+  todos = todos.filter((x) => !x.done);
+  save(KEYS.todos, todos);
+}
+
+// 할 일 목록 그리기: 안 한 것 먼저(적은 순서), 다 한 것은 아래로
+function renderTodos() {
+  const list = [...todos].sort((a, b) => (a.done - b.done) || (a.createdAt - b.createdAt));
+  const left = todos.filter((t) => !t.done).length;
+  $('todoCount').textContent = left ? left : '';
+  $('todoEmpty').hidden = todos.length > 0;
+  $('clearDone').hidden = !todos.some((t) => t.done);
+
+  $('todoList').replaceChildren(...list.map((t) => {
+    const li = el('li', 'todo-item');
+    li.classList.toggle('done', t.done);
+    const check = el('button', 'todo-check');
+    check.type = 'button';
+    check.dataset.todoToggle = t.id;
+    check.setAttribute('aria-label', t.done ? `다시 할 일로: ${t.text}` : `다 했어요: ${t.text}`);
+    check.setAttribute('aria-pressed', t.done);
+    const text = el('span', 'todo-text', t.text);
+    text.dataset.todoToggle = t.id;   // 글자를 눌러도 체크됨
+    const del = el('button', 'todo-del', '×');
+    del.type = 'button';
+    del.dataset.todoDel = t.id;
+    del.setAttribute('aria-label', `지우기: ${t.text}`);
+    li.append(check, text, del);
+    return li;
+  }));
 }
 
 // 맨 왼쪽 위 버튼: 사이드바 숨기기 / 보이기 (다음에 열어도 그대로)
@@ -1308,7 +1383,7 @@ function renderVaultList() {
   const box = $('vaultList');
   box.replaceChildren();
   if (list.length === 0) {
-    box.append(el('p', 'empty', '보관된 생각이 없어요.'));
+    box.append(el('p', 'empty with-char', '보관된 생각이 없어요.'));
     return;
   }
 
@@ -1776,6 +1851,26 @@ $('memoInput').addEventListener('input', renderAutoHint);
 
 // 📝 메모장: 적는 대로 바로 저장
 $('noteInput').addEventListener('input', (e) => saveNote(e.target.value));
+// 메모장 칸 탭: 메모장 / 할 일
+document.querySelectorAll('[data-note-tab]').forEach((tab) => {
+  tab.addEventListener('click', () => setNoteTab(tab.dataset.noteTab));
+});
+// 할 일: 추가 / 체크 / 지우기 / 완료한 것 지우기
+$('todoForm').addEventListener('submit', (e) => {
+  e.preventDefault();
+  const text = $('todoInput').value.trim();
+  if (!text) return;
+  addTodo(text);
+  $('todoInput').value = '';
+  renderTodos();
+});
+$('todoList').addEventListener('click', (e) => {
+  const toggle = e.target.closest('[data-todo-toggle]');
+  if (toggle) { toggleTodo(toggle.dataset.todoToggle); renderTodos(); return; }
+  const del = e.target.closest('[data-todo-del]');
+  if (del) { deleteTodo(del.dataset.todoDel); renderTodos(); }
+});
+$('clearDone').addEventListener('click', () => { clearDoneTodos(); renderTodos(); });
 $('openNote').addEventListener('click', () => toggleNote());          // 시작 전: 타이머 옆에 메모장 열기 / 닫기
 $('closeNote').addEventListener('click', () => toggleNote(false));
 

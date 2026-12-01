@@ -16,7 +16,7 @@
 
 (function () {
   // 계정에 함께 저장할 것들 (타이머 진행 상태 · 사이드바 숨김은 기기마다 따로)
-  const SYNC_KEYS = ['ttt.memos', 'ttt.records', 'ttt.note', 'ttt.pomodoro', 'ttt.theme', 'ttt.share'];
+  const SYNC_KEYS = ['ttt.memos', 'ttt.records', 'ttt.note', 'ttt.todos', 'ttt.pomodoro', 'ttt.theme', 'ttt.share'];
   const OWNER = 'ttt.owner';    // 이 기기의 기록이 어느 계정 것인지 (uid) — 없으면 손님 기록
   const DIRTY = 'ttt.dirty';    // 아직 계정에 못 올린 변경이 있으면 '1'
   const PULLED = 'ttt.pulled';  // (sessionStorage) 방금 불러와서 새로고침한 참이면 uid
@@ -189,7 +189,7 @@
       let value = cloud[name];
       if (guest && local !== null) {
         if (value === undefined) value = local;
-        else if (name === 'memos' || name === 'records') value = mergeById(local, value);
+        else if (name === 'memos' || name === 'records' || name === 'todos') value = mergeById(local, value);
         else if (name === 'note') value = mergeNote(local, value);
         if (value !== cloud[name]) needPush = true;
       }

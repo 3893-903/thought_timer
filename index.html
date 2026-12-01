@@ -17,7 +17,7 @@
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/jua@5/400.css">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/gowun-dodum@5/400.css">
   <!-- ?v=날짜 : 파일을 고칠 때마다 바꾸면, 브라우저가 예전 파일 대신 새 파일을 받아 옴 -->
-  <link rel="stylesheet" href="style.css?v=20261130-2">
+  <link rel="stylesheet" href="style.css?v=20261201-1">
 </head>
 <body>
   <!-- 맨 왼쪽 위 로고 : 누르면 사이드바를 숨기거나 다시 보여 줌 (공부 중에는 숨김) -->
@@ -141,17 +141,31 @@
       <p class="focus-note">🔒 끝나면 한꺼번에 보여 드려요</p>
     </section>
 
-    <!-- ③ 📝 메모장 : 자유롭게 적는 칸 (적는 대로 저장)
+    <!-- ③ 📝 메모장 : 위 탭으로 [메모장 | 할 일] 바꿔 보기 (적는 대로 저장)
          공부 중에는 항상 보이고, 시작 전에는 '📝 메모장' 버튼을 눌렀을 때만 타이머 옆에 보임 -->
     <section class="card pinned-card">
       <div class="card-head">
-        <h2>📝 메모장</h2>
+        <div class="note-tabs" role="group" aria-label="메모장 / 할 일">
+          <button class="note-tab" type="button" data-note-tab="memo">📝 메모장</button>
+          <button class="note-tab" type="button" data-note-tab="todo">✅ 할 일 <span id="todoCount" class="todo-count"></span></button>
+        </div>
         <span class="note-head-right">
           <span id="noteSaved" class="muted"></span>
           <button id="closeNote" class="icon-close note-close" type="button" aria-label="메모장 닫기">×</button>
         </span>
       </div>
+      <!-- 메모장 탭 : 자유롭게 적는 칸 -->
       <textarea id="noteInput" class="note-area" placeholder="자유롭게 적어 두세요"></textarea>
+      <!-- 할 일 탭 : 적고(Enter) → 동그라미로 체크 → ×로 지우기 -->
+      <div id="todoBox" class="todo-box" hidden>
+        <form id="todoForm" class="todo-form">
+          <input id="todoInput" type="text" maxlength="60" placeholder="할 일 (Enter 추가)" autocomplete="off">
+          <button class="btn primary" type="submit">추가</button>
+        </form>
+        <ul id="todoList" class="todo-list"></ul>
+        <p id="todoEmpty" class="todo-empty">할 일을 적어 보세요</p>
+        <button id="clearDone" class="todo-clear" type="button" hidden>완료한 것 지우기</button>
+      </div>
     </section>
 
   </main>
@@ -289,9 +303,9 @@
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
   <script src="firebase-config.js?v=20261127-7"></script>
-  <script src="sync.js?v=20261127-7"></script>
-  <script src="script.js?v=20261127-7"></script>
+  <script src="sync.js?v=20261201-1"></script>
+  <script src="script.js?v=20261201-1"></script>
   <!-- 처음 쓰는 사람을 위한 사용법 안내 (처음 열면 자동으로, 사이드바 오른쪽 위 '?'로 다시 보기) -->
-  <script src="tutorial.js?v=20261130-2"></script>
+  <script src="tutorial.js?v=20261201-1"></script>
 </body>
 </html>
