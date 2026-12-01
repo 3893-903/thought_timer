@@ -1258,7 +1258,7 @@ function setNoteTab(tab) {
 
 /* ---------- ✅ 할 일 목록 (메모장 칸의 '할 일' 탭) ----------
    적고 Enter → 추가 / 동그라미 → 다 했음(줄 긋기, 아래로) / × → 지우기
-   '완료한 것 지우기'로 체크한 것만 한꺼번에 지움 */
+   목록 왼쪽 아래에 남은 할 일 개수 */
 
 function addTodo(text) {
   todos.push({ id: makeId(), text, done: false, createdAt: Date.now() });
@@ -1277,18 +1277,14 @@ function deleteTodo(id) {
   save(KEYS.todos, todos);
 }
 
-function clearDoneTodos() {
-  todos = todos.filter((x) => !x.done);
-  save(KEYS.todos, todos);
-}
-
 // 할 일 목록 그리기: 안 한 것 먼저(적은 순서), 다 한 것은 아래로
 function renderTodos() {
   const list = [...todos].sort((a, b) => (a.done - b.done) || (a.createdAt - b.createdAt));
   const left = todos.filter((t) => !t.done).length;
-  $('todoCount').textContent = left ? left : '';
   $('todoEmpty').hidden = todos.length > 0;
-  $('clearDone').hidden = !todos.some((t) => t.done);
+  // 왼쪽 아래: 남은 할 일 개수 (다 했으면 칭찬)
+  $('todoLeft').hidden = todos.length === 0;
+  $('todoLeft').textContent = left ? `남은 할 일 ${left}개` : '다 했어요! 👍';
 
   $('todoList').replaceChildren(...list.map((t) => {
     const li = el('li', 'todo-item');
@@ -1855,7 +1851,7 @@ $('noteInput').addEventListener('input', (e) => saveNote(e.target.value));
 document.querySelectorAll('[data-note-tab]').forEach((tab) => {
   tab.addEventListener('click', () => setNoteTab(tab.dataset.noteTab));
 });
-// 할 일: 추가 / 체크 / 지우기 / 완료한 것 지우기
+// 할 일: 추가 / 체크 / 지우기
 $('todoForm').addEventListener('submit', (e) => {
   e.preventDefault();
   const text = $('todoInput').value.trim();
@@ -1870,7 +1866,6 @@ $('todoList').addEventListener('click', (e) => {
   const del = e.target.closest('[data-todo-del]');
   if (del) { deleteTodo(del.dataset.todoDel); renderTodos(); }
 });
-$('clearDone').addEventListener('click', () => { clearDoneTodos(); renderTodos(); });
 $('openNote').addEventListener('click', () => toggleNote());          // 시작 전: 타이머 옆에 메모장 열기 / 닫기
 $('closeNote').addEventListener('click', () => toggleNote(false));
 
