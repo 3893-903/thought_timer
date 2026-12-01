@@ -1238,14 +1238,26 @@ function renderNote() {
   $('noteSaved').hidden = noteTab !== 'memo';
   renderTodos();
   document.body.classList.toggle('note-open', noteOpen);
-  $('openNote').classList.toggle('active', noteOpen);
-  $('openNote').setAttribute('aria-pressed', noteOpen);
+  // 타이머 위 버튼 2개: 열려 있는 쪽만 켜짐 (켜진 버튼은 이름까지 보임)
+  document.querySelectorAll('[data-open-note]').forEach((btn) => {
+    const on = noteOpen && btn.dataset.openNote === noteTab;
+    btn.classList.toggle('active', on);
+    btn.setAttribute('aria-pressed', on);
+  });
 }
 
 function toggleNote(open = !noteOpen) {
   noteOpen = open;
   renderNote();
   if (noteOpen) (noteTab === 'todo' ? $('todoInput') : $('noteInput')).focus();
+}
+
+// 타이머 위 📝 / ✅ 버튼: 그 탭으로 열기 — 이미 그 탭이 열려 있으면 닫기
+function openNoteTab(tab) {
+  if (noteOpen && noteTab === tab) { toggleNote(false); return; }
+  noteTab = tab;
+  save(KEYS.noteTab, noteTab);
+  toggleNote(true);
 }
 
 // 메모장 칸의 탭 바꾸기
@@ -1866,7 +1878,10 @@ $('todoList').addEventListener('click', (e) => {
   const del = e.target.closest('[data-todo-del]');
   if (del) { deleteTodo(del.dataset.todoDel); renderTodos(); }
 });
-$('openNote').addEventListener('click', () => toggleNote());          // 시작 전: 타이머 옆에 메모장 열기 / 닫기
+$('openNote').addEventListener('click', (e) => {                      // 시작 전: 📝 / ✅ 버튼으로 타이머 옆에 열기 / 닫기
+  const btn = e.target.closest('[data-open-note]');
+  if (btn) openNoteTab(btn.dataset.openNote);
+});
 $('closeNote').addEventListener('click', () => toggleNote(false));
 
 // 사이드바 숨기기 / 보이기

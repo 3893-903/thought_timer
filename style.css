@@ -985,3 +985,20 @@ body.studying .layout {
   color: var(--muted);
 }
 
+/* ---------- 📝 메모장 · ✅ 할 일 버튼 (타이머 위 + 칸 안의 탭) ----------
+   평소에는 아이콘만, 켜진 버튼만 아이콘 옆에 이름이 스르륵 나옴 */
+.note-btns { display: flex; gap: 6px; }
+body.studying .note-btns { display: none; }       /* 공부 중에는 메모장 칸이 항상 보이므로 숨김 */
+.note-btn, .note-tab { display: inline-flex; align-items: center; white-space: nowrap; }
+.note-btn { padding: 6px 9px; }
+.note-tab { padding: 6px 10px; }
+.nb-icon { font-size: 15px; line-height: 1; }
+.nb-label {
+  max-width: 0;
+  overflow: hidden;
+  opacity: 0;
+  transition: max-width 0.25s ease, opacity 0.2s ease, margin 0.25s ease;
+}
+.note-btn.active .nb-label,
+.note-tab.active .nb-label { max-width: 5em; margin-left: 5px; opacity: 1; }
+
